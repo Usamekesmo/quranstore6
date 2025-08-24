@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي حفظ القرآن</title>
+    
+    <!-- استدعاء ملف الأنماط الرئيسي -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- استدعاء خطوط جوجل -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- إضافة مكتبة الرسوم البيانية Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- إضافة مكتبة الأيقونات Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+    <!-- شاشة البداية (Splash Screen) -->
+    <div id="splash-screen" class="screen active">
+        <div class="container">
+            <h1>تحدي حفظ القرآن</h1>
+            <div class="loading-spinner"></div>
+            <p>جارٍ تحميل البيانات...</p>
+        </div>
+    </div>
+
+    <!-- شاشة تسجيل الدخول والمصادقة -->
+    <div id="login-screen" class="screen">
+        <div class="container">
+            <h2>أهلاً بك في تحدي حفظ القرآن</h2>
+            <p id="auth-form-title">الرجاء تسجيل الدخول للمتابعة</p>
+            <div id="auth-form">
+                <input type="text" id="username-input" placeholder="اكتب اسمك الذي سيظهر للجميع" autocomplete="name" style="display: none;">
+                <input type="email" id="email-input" placeholder="البريد الإلكتروني" autocomplete="email">
+                <input type="password" id="password-input" placeholder="كلمة المرور" autocomplete="current-password">
+                <p id="auth-error" class="error-message" style="display: none; color: red; margin-top: 10px;"></p>
+                <button id="auth-action-button" class="button-primary">تسجيل الدخول</button>
+            </div>
+            <p id="auth-toggle-message" style="margin-top: 20px;">ليس لديك حساب؟ <a href="#" id="toggle-to-signup">أنشئ حساباً جديداً</a></p>
+        </div>
+    </div>
+
+    <!-- الشاشة الرئيسية -->
+    <div id="main-screen" class="screen">
+        <div class="container">
+            <header class="main-header">
+                <h2 id="welcome-message"></h2>
+                <div id="user-stats"></div>
+            </header>
+
+            <!-- بانر الإعلانات العامة -->
+            <div id="main-screen-announcement-banner" style="display: none;">
+                <button class="dismiss-banner-btn" onclick="this.parentElement.style.display='none'">&times;</button>
+                <h4 id="announcement-banner-title"></h4>
+                <p id="announcement-banner-message"></p>
+            </div>
+
+            <main class="main-menu">
+                <!-- قسم مهمة اليوم -->
+                <div id="daily-task-container" style="display: none; background-color: #fff; border: 2px solid var(--primary-color); padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                    <h4><i class="fas fa-bullseye"></i> مهمة اليوم</h4>
+                    <p id="daily-task-text"></p>
+                    <button id="start-task-button" class="button-primary" style="width: auto; padding: 10px 20px; margin-top: 10px;">ابدأ الحفظ</button>
+                </div>
+                
+                <button id="start-test-button" class="button-main"><i class="fas fa-play-circle"></i> ابدأ اختباراً جديداً</button>
+                <button id="start-review-button" class="button-primary"><i class="fas fa-brain"></i> ابدأ المراجعة الذكية</button>
+                <button id="store-button" class="button-secondary"><i class="fas fa-store"></i> المتجر</button>
+                <button id="profile-button" class="button-secondary"><i class="fas fa-user"></i> ملفي الشخصي</button>
+                <button id="hifz-tree-button" class="button-secondary"><i class="fas fa-tree"></i> شجرة الحفظ</button>
+                <button id="leaderboard-button" class="button-secondary"><i class="fas fa-trophy"></i> لوحة الصدارة</button>
+                <button id="plan-button" class="button-secondary"><i class="fas fa-calendar-alt"></i> خطتي للحفظ</button>
+                <button id="rings-button" class="button-secondary"><i class="fas fa-users"></i> الحلقات</button>
+                <button id="logout-button" class="button-secondary logout-btn"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</button>
+            </main>
+        </div>
+    </div>
+
+    <!-- شاشة إعدادات الاختبار المخصص -->
+    <div id="custom-test-setup-screen" class="screen">
+        <div class="container">
+            <header class="screen-header">
+                <button class="back-button"><i class="fas fa-arrow-right"></i></button>
+                <h2>إعداد اختبار مخصص</h2>
+                <span></span>
+            </header>
+            
+            <form id="custom-test-setup-form">
+                <div class="setup-section">
+                    <h4><i class="fas fa-book-reader"></i> نطاق الحفظ</h4>
+                    <p>حدد الصفحات التي تريد الاختبار فيها. اتركها فارغة للاختبار في كل الصفحات المحفوظة.</p>
+                    <div class="page-range-inputs">
+                        <input type="number" id="test-start-page" placeholder="من صفحة" min="1" max="604">
+                        <input type="number" id="test-end-page" placeholder="إلى صفحة" min="1" max="604">
+                    </div>
+                </div>
+                <div class="setup-section">
+                    <h4><i class="fas fa-question-circle"></i> أنواع الأسئلة</h4>
+                    <p>اختر أنواع الأسئلة التي تريد التركيز عليها (اختر واحدة على الأقل).</p>
+                    <div id="test-question-types-container" class="checkbox-grid"></div>
+                </div>
+                <div class="setup-section">
+                    <h4><i class="fas fa-list-ol"></i> طول الاختبار</h4>
+                    <select id="test-question-count">
+                        <option value="5">5 أسئلة (سريع)</option>
+                        <option value="10" selected>10 أسئلة (عادي)</option>
+                        <option value="15">15 سؤالاً (مكثف)</option>
+                    </select>
+                </div>
+                <button type="submit" id="start-custom-test-btn" class="button-primary" style="margin-top: 30px;">
+                    <i class="fas fa-play-circle"></i> ابدأ الاختبار المخصص
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- شاشة الاختبار -->
+    <div id="test-screen" class="screen">
+        <div class="container">
+            <header class="screen-header">
+                <button class="back-button"><i class="fas fa-arrow-right"></i></button>
+                <h3 id="question-title"></h3>
+                <span></span>
+            </header>
+            <div id="progress-container"><div id="progress-bar"></div></div>
+            <div id="question-container" class="question-box"></div>
+            <div id="options-container"></div>
+            <button id="submit-answer-button" class="button-primary" style="display: none;">إرسال الإجابة</button>
+            <button id="next-question-button" class="button-secondary" style="display: none;">السؤال التالي</button>
+        </div>
+    </div>
+
+    <!-- شاشة النتائج -->
+    <div id="results-screen" class="screen">
+        <div class="container">
+            <header class="screen-header">
+                <span></span>
+                <h2>نتائج الاختبار</h2>
+                <span></span>
+            </header>
+            <p id="results-summary"></p>
+            <p id="results-xp"></p>
+            <p id="results-diamonds"></p>
+            <div id="results-bonus-messages"></div>
+            <button id="back-to-main-button" class="button-primary"><i class="fas fa-home"></i> العودة إلى الرئيسية</button>
+        </div>
+    </div>
+
+    <!-- شاشة المتجر -->
+    <div id="store-screen" class="screen">
+        <div class="container">
+            <header class="screen-header">
+                <button class="back-button"><i class="fas fa-arrow-right"></i></button>
+                <h2>المتجر</h2>
+                <div id="store-diamonds-balance-container">رصيدك: <span id="store-diamonds-balance"></span> 💎</div>
+            </header>
+            <div id="store-items-container"></div>
+        </div>
+    </div>
+
+    <!-- شاشة الملف الشخصي -->
+    <div id="profile-screen" class="screen">
+        <div class="container">
+            <header class="screen-header">
+                <button class="back-button"><i class="fas fa-arrow-right"></i></button>
+                <h2>الملف الشخصي</h2>
+                <span></span>
+            </header>
+            <div id="profile-info">
+                <h3 id="profile-username"></h3>
+                <p id="profile-level-title"></p>
+                <p>نقاط الخبرة: <span id="profile-total-xp"></span> XP</p>
+                <p>الألماس: <span id="profile-diamonds"></span> 💎</p>
+            </div>
+            <hr>
+            <h3><i class="fas fa-chart-pie"></i> إحصائيات الأداء</h3>
+            <div id="stats-section" style="width: 100%; max-width: 600px; margin: auto;">
+                <h4>توزيع الإجابات</h4>
+                <div style="width: 70%; margin: auto; max-width: 250px;">
+                    <canvas id="answers-pie-chart"></canvas>
+                </div>
+                <p style="text-align: center;">الإجابات الصحيحة: <span id="stats-correct-answers"></span> | الإجابات الخاطئة: <span id="stats-wrong-answers"></span></p>
+                <hr style="margin: 20px 0;">
+                <h4>ملخص أداء الصفحات</h4>
+                <div id="pages-performance-summary" style="text-align: right;">
+                    <h5>⭐ أفضل 3 صفحات أداءً:</h5>
+                    <ul id="best-pages-list"></ul>
+                    <h5>⚠️ أضعف 3 صفحات أداءً:</h5>
+                    <ul id="worst-pages-list"></ul>
+                </div>
+            </div>
+            <hr>
+            <h4><i class="fas fa-gem"></i> ممتلكاتي</h4>
+            <div id="profile-owned-items-container"></div>
+        </div>
+    </div>
+
+    <!-- شاشة شجرة الحفظ -->
+    <div id="hifz-tree-screen" class="screen">
+        <div class="container">
+            <header class="screen-header">
+                <button class="back-button"><i class="fas fa-arrow-right"></i></button>
+                <h2>شجرة الحفظ</h2>
+                <span></span>
+            </header>
+            <div class="hifz-legend">
+                <span class="legend-item"><div class="page-cell" style="background-color: rgba(0, 91, 65, 0.1);"></div> قليل</span>
+                <span class="legend-item"><div class="page-cell" style="background-color: rgba(0, 91, 65, 0.5);"></div> متوسط</span>
+                <span class="legend-item"><div class="page-cell" style="background-color: rgba(0, 91, 65, 1.0); color: white;"></div> كثير</span>
+                <span class="legend-item">تركيز المراجعة (خريطة حرارية)</span>
+            </div>
+            <div id="hifz-tree-container-main"></div>
+        </div>
+    </div>
+
+    <!-- شاشة لوحة الصدارة -->
+    <div id="leaderboard-screen" class="screen">
+        <div class="container">
+            <header class="screen-header">
+                <button class="back-button"><i class="fas fa-arrow-right"></i></button>
+                <h2>لوحة الصدارة</h2>
+                <span></span>
+            </header>
+            <div id="leaderboard-filters" style="margin-bottom: 20px; display: flex; justify-content: center; gap: 10px;">
+                <button id="leaderboard-all-time-btn" class="button-secondary active">كل الأوقات</button>
+                <button id="leaderboard-monthly-btn" class="button-secondary">هذا الشهر</button>
+                <button id="leaderboard-weekly-btn" class="button-secondary">هذا الأسبوع</button>
+            </div>
+            <div id="leaderboard-container"><div class="loading-spinner"></div></div>
+        </div>
+    </div>
+
+    <!-- شاشة خطة الحفظ -->
+    <div id="plan-screen" class="screen">
+        <div class="container">
+            <header class="screen-header">
+                <button class="back-button"><i class="fas fa-arrow-right"></i></button>
+                <h2>خطتي للحفظ</h2>
+                <span></span>
+            </header>
+            <div id="plan-dashboard"></div>
+            <div id="plan-setup" style="display: none;">
+                <h3>إعداد خطة جديدة</h3>
+                <label for="goal-type-select">أريد حفظ:</label>
+                <select id="goal-type-select" style="width: 100%; padding: 10px; margin-bottom: 15px;">
+                    <option value="page">صفحة كاملة</option>
+                    <option value="half_page">نصف صفحة</option>
+                    <option value="quarter_page">ربع صفحة</option>
+                </select>
+                <label for="frequency-select">كل:</label>
+                <select id="frequency-select" style="width: 100%; padding: 10px; margin-bottom: 15px;">
+                    <option value="1">يوم</option>
+                    <option value="2">يومين</option>
+                    <option value="3">3 أيام</option>
+                    <option value="7">أسبوع</option>
+                </select>
+                <label for="start-page-input">أبدأ من الصفحة رقم:</label>
+                <input type="number" id="start-page-input" min="1" max="604" value="1">
+                <button id="save-plan-button" class="button-primary" style="margin-top: 20px;">حفظ الخطة والبدء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- شاشة الحلقات الرئيسية -->
+    <div id="rings-screen" class="screen">
+        <div class="container">
+            <header class="screen-header">
+                <button class="back-button"><i class="fas fa-arrow-right"></i></button>
+                <h2>الحلقات الدراسية</h2>
+                <span></span>
+            </header>
+            <div id="my-rings-container">
+                <h4>حلقاتي</h4>
+                <div id="my-rings-list"></div>
+            </div>
+            <hr>
+            <div id="public-rings-container">
+                <h4>الانضمام إلى حلقة</h4>
+                <div id="public-rings-list"></div>
+            </div>
+            <button id="create-ring-btn" class="button-primary" style="margin-top: 20px;"><i class="fas fa-plus-circle"></i> إنشاء حلقة جديدة</button>
+        </div>
+    </div>
+
+    <!-- شاشة تفاصيل الحلقة -->
+    <div id="ring-details-screen" class="screen">
+        <div class="container">
+            <header class="screen-header">
+                <button class="back-button" id="back-to-rings-list-btn"><i class="fas fa-arrow-right"></i></button>
+                <h2 id="ring-details-name"></h2>
+                <button id="ring-settings-btn" class="button-icon" style="display: none;"><i class="fas fa-cog"></i></button>
+            </header>
+            <div class="ring-details-tabs">
+                <button class="ring-tab-button active" data-ring-tab="ring-challenges">التحديات والمهام</button>
+                <button class="ring-tab-button" data-ring-tab="ring-leaderboard">لوحة الصدارة</button>
+                <button class="ring-tab-button" data-ring-tab="ring-chat">المحادثة</button>
+            </div>
+            <div class="ring-tab-content active" id="ring-challenges">
+                <button id="launch-challenge-btn" class="button-primary" style="display: none; margin-bottom: 20px;">
+                    <i class="fas fa-rocket"></i> إطلاق نشاط جديد
+                </button>
+                <div id="ring-challenges-list"></div>
+            </div>
+            <div class="ring-tab-content" id="ring-leaderboard"></div>
+            <div class="ring-tab-content" id="ring-chat">
+                <div id="ring-chat-messages"></div>
+                <form id="ring-chat-form">
+                    <input type="text" id="ring-chat-input" placeholder="اكتب رسالتك..." required>
+                    <button type="submit" class="button-primary"><i class="fas fa-paper-plane"></i></button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- شاشة لوحة تحكم المدير -->
+    <div id="admin-panel-screen" class="screen">
+        <div class="container">
+            <header class="screen-header">
+                <button class="back-button"><i class="fas fa-arrow-right"></i></button>
+                <h2><i class="fas fa-user-shield"></i> لوحة التحكم</h2>
+                <span></span>
+            </header>
+            <div class="admin-tabs">
+                <button class="admin-tab-button active" data-tab="admin-analytics">الإحصائيات</button>
+                <button class="admin-tab-button" data-tab="admin-user-management">إدارة المستخدمين</button>
+                <button class="admin-tab-button" data-tab="admin-game-config"><i class="fas fa-cogs"></i> إعدادات نظام اللعبة</button>
+                <button class="admin-tab-button" data-tab="admin-database-management"><i class="fas fa-database"></i> إدارة البيانات</button>
+                <button class="admin-tab-button" data-tab="admin-announcements">الإعلانات</button>
+            </div>
+
+            <div class="admin-tab-content active" id="admin-analytics">
+                <h3><i class="fas fa-chart-line"></i> إحصائيات أداء التطبيق</h3>
+                <div id="admin-analytics-container"></div>
+            </div>
+
+            <div class="admin-tab-content" id="admin-user-management">
+                <h3><i class="fas fa-users"></i> إدارة المستخدمين</h3>
+                <input type="text" id="admin-user-search" placeholder="ابحث بالاسم أو البريد الإلكتروني..." style="margin-bottom: 20px;">
+                <div id="admin-user-list-container"></div>
+            </div>
+
+            <div class="admin-tab-content" id="admin-game-config">
+                <h3><i class="fas fa-cogs"></i> التحكم في قواعد ونظام اللعبة</h3>
+                <p>من هنا يمكنك تعديل نظام النقاط، المستويات، والمراحل بشكل مباشر.</p>
+                
+                <div class="admin-tabs inner-tabs">
+                    <button class="admin-tab-button active" data-tab="config-rules">إعدادات النقاط</button>
+                    <button class="admin-tab-button" data-tab="config-levels">إدارة المستويات</button>
+                    <button class="admin-tab-button" data-tab="config-stages">إدارة المراحل</button>
+                </div>
+        
+                <div class="admin-tab-content inner-tab-content active" id="config-rules">
+                    <form id="game-rules-form" class="dynamic-form">
+                        <div class="loading-spinner"></div>
+                    </form>
+                </div>
+        
+                <div class="admin-tab-content inner-tab-content" id="config-levels">
+                    <p>يمكنك هنا التحكم في كل مستوى، متطلباته، ولقبه.</p>
+                </div>
+        
+                <div class="admin-tab-content inner-tab-content" id="config-stages">
+                    <p>يمكنك هنا التحكم في المراحل الكبرى ومكافآتها.</p>
+                </div>
+            </div>
+
+            <div class="admin-tab-content" id="admin-database-management">
+                <h3><i class="fas fa-table"></i> مستكشف قاعدة البيانات</h3>
+                <p>اختر جدولاً من القائمة لعرض بياناته والتعديل عليها.</p>
+                
+                <div class="db-controls">
+                    <select id="db-table-select">
+                        <option value="">-- اختر جدولاً --</option>
+                        <option value="store_items">منتجات المتجر (store_items)</option>
+                        <option value="profiles">المستخدمون (profiles)</option>
+                        <option value="rings">الحلقات (rings)</option>
+                        <option value="levels">المستويات (levels)</option>
+                        <option value="stages">المراحل (stages)</option>
+                        <option value="game_rules">قواعد اللعبة (game_rules)</option>
+                    </select>
+                    <input type="search" id="db-search-input" placeholder="ابحث هنا..." style="display:none;">
+                    <button id="add-new-row-btn" class="button-primary" style="width:auto; display:none;">
+                        <i class="fas fa-plus-circle"></i> إضافة صف جديد
+                    </button>
+                </div>
+        
+                <div id="db-table-container" class="table-responsive">
+                    <p class="placeholder-text">الرجاء اختيار جدول لعرضه.</p>
+                </div>
+                <div id="db-pagination-controls" class="pagination-controls"></div>
+            </div>
+
+            <div class="admin-tab-content" id="admin-announcements">
+                <h3><i class="fas fa-bullhorn"></i> إرسال إعلان</h3>
+                <form id="admin-announcement-form">
+                    <input type="text" id="announcement-title" placeholder="عنوان الإعلان" required>
+                    <textarea id="announcement-message" placeholder="نص الرسالة" required></textarea>
+                    <div class="admin-checkbox-container">
+                        <input type="checkbox" id="publish-as-banner" name="publish-as-banner">
+                        <label for="publish-as-banner">نشر كإعلان بانر في الشاشة الرئيسية</label>
+                    </div>
+                    <button type="submit" class="button-primary" style="margin-top: 20px;">حفظ ونشر الإعلان</button>
+                </form>
+                <hr>
+                <h4>الإعلانات الحالية</h4>
+                <div id="admin-announcement-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- النوافذ المنبثقة -->
+    <div id="custom-modal" class="modal">
+        <div class="modal-content">
+            <span id="modal-close-button" class="close-button">&times;</span>
+            <h3 id="modal-title"></h3>
+            <div id="modal-message" style="white-space: pre-wrap;"></div>
+        </div>
+    </div>
+
+    <!-- استدعاء مكتبة Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- استدعاء ملفات الجافاسكريبت -->
+    <script src="surah-data.js"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>
